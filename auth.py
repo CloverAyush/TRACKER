@@ -10,7 +10,7 @@ from pwdlib import PasswordHash
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from database import get_session
-from models import Users
+from models import User
 from secuirity import verify_password
 
 from dotenv import load_dotenv
@@ -52,8 +52,8 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     session: Session = Depends(get_session)
 ):
-    user = session.query(Users).filter(
-        Users.username == form_data.username
+    user = session.query(User).filter(
+        User.username == form_data.username
     ).first()
 
     if user is None or not verify_password(
@@ -101,7 +101,10 @@ def get_current_user(
     except InvalidTokenError:
         raise credentials_exception
 
-    user = session.get(Users, int(user_id))
+    try:
+        user = session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        raise credentials_exception
 
     if user is None:
         raise credentials_exception
